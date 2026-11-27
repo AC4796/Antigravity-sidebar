@@ -1,0 +1,7 @@
+{
+  "name": "agy-sidebar",
+  "displayName": "Antigravity 側邊欄監控",
+  "version": "1.3.4",
+  "description": "純側邊欄與全繁體中文的 Antigravity 監控插件：即時顯示上下文視窗、快取命中率、模型額度、生成速度與本機用量統計（無底欄膠囊、無需偵錯連接埠）。",
+  "logo": "logo.svg"
+}

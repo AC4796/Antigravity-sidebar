@@ -193,7 +193,7 @@ function visibleLocalRequestError(request, steps) {
 }
 
 export function readConversationSnapshot(dbPath, includeTurnMetrics = true) {
-  const db = new DatabaseSync(dbPath, { readOnly: true });
+  const db = new DatabaseSync(dbPath, { readOnly: true, timeout: 150 });
   let rawRows = [];
   let cpRows = [];
   let lastStepEpochMs = 0;
@@ -203,6 +203,7 @@ export function readConversationSnapshot(dbPath, includeTurnMetrics = true) {
   let executors = [];
   let subagent = false;
   try {
+    db.exec('PRAGMA busy_timeout = 150');
     if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='trajectory_metadata_blob'").get()) {
       const blob = db.prepare("SELECT data FROM trajectory_metadata_blob WHERE id='main'").get()?.data;
       const meta = parsePbMap(Buffer.from(blob || []));

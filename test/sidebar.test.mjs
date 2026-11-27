@@ -135,10 +135,44 @@ const multiModelUsage = summarizeUsage([
   })),
 ]);
 const modelHtml = usageUi.renderModelUsageHtml({ ...multiModelUsage, unread: 0 }, 'day', 0);
-assert.ok(modelHtml.includes('model-axis'), '應包含時間軸刻度');
-assert.ok(modelHtml.includes('其他模型'), '超過 7 個模型應彙整為其他模型');
-const heights = [...modelHtml.matchAll(/height:([\d.]+)%/g)].map(m => Number(m[1]));
-const totalHeight = heights.reduce((a, b) => a + b, 0);
-assert.ok(totalHeight <= 100.5, `單日柱狀段總高度不得超過 100%，實得 ${totalHeight}%`);
+assert.ok(modelHtml.includes('usage-bar-x'), '應包含原專案時間軸刻度');
+assert.ok(modelHtml.includes('usage-nav'), '應包含原專案區間翻頁列');
+assert.ok(modelHtml.includes('其他模型'), '超過 6 個模型系列應彙整為其他模型');
+const actHtml = usageUi.renderActivityHtml({ ...multiModelUsage, unread: 0 }, 'daily');
+assert.ok(actHtml.includes('usage-heat-month'), '熱力圖應包含月份標籤');
+assert.ok(actHtml.includes('usage-foot'), '熱力圖應包含底部統計與圖例');
 
-console.log('ALL V1.3 UNIT & INTEGRATION TESTS PASSED');
+// 8. v1.3.1 審查修正回歸測試（preload、主題變數、狀態點、ctx-status、跨午夜、SQLite timeout、檔案完整性）
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+assert.ok(html.includes('<script src="/preload.js"></script>'), '必須載入 /preload.js 以接收宿主主題與 window.sidecar');
+assert.equal(html.includes('@media (prefers-color-scheme: light)'), false, '不應使用系統 prefers-color-scheme 覆蓋宿主主題變數');
+assert.ok(html.includes('id="status-dot" title="連線中…"'), 'status-dot 初始應為連線中狀態，而非預先綠燈');
+assert.ok(html.includes("statusParts.join(' · ')"), 'ctx-status 應避免未知上限時開頭多出分隔點');
+assert.ok(html.includes('usageRetryAfterMs'), 'refreshUsage 失敗時應短暫退避而非鎖定 20 秒');
+assert.ok(html.includes('const todayKey = usageUi.localDay()'), '跨午夜應透過 todayKey 觸發今日統計重繪');
+
+const inlineScriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
+assert.ok(inlineScriptMatch, '應包含側邊欄內嵌腳本');
+new vm.Script(inlineScriptMatch[1], { filename: 'sidebar-inline.js' });
+
+const convDbSrc = readFileSync(new URL('../plugin/sidecars/agy_sidebar/conversation_db.mjs', import.meta.url), 'utf8');
+assert.ok(convDbSrc.includes('new DatabaseSync(dbPath, { readOnly: true, timeout: 150 })'), 'readConversationSnapshot 應設定 timeout: 150');
+assert.ok(convDbSrc.includes("db.exec('PRAGMA busy_timeout = 150')"), 'readConversationSnapshot 應設定 PRAGMA busy_timeout = 150');
+
+const pluginJson = JSON.parse(readFileSync(new URL('../plugin/plugin.json', import.meta.url), 'utf8'));
+assert.equal(pluginJson.name, 'agy-sidebar');
+const serverSrc = readFileSync(new URL('../plugin/sidecars/agy_sidebar/server.mjs', import.meta.url), 'utf8');
+assert.ok(serverSrc.includes("app.api('/api/settings/reset'"), 'server.mjs 應完整提供所有側邊欄 API 路由');
+
+assert.ok(serverSrc.includes("data.conversationId.trim()) || app.config?.conversationId"), '空字串 conversationId 應正確回退至 app.config?.conversationId');
+assert.ok(html.includes('if (activityTurnedOn || modelTurnedOn)'), '跨視窗外部開啟圖表時應立即重繪並觸發 refreshUsage');
+
+assert.equal(html.includes(':root {'), false, '不應在 :root 定義或覆蓋宿主 CSS 主題變數');
+assert.ok(html.includes('--sb-fg: var(--foreground, #ebebeb);'), '應於 body 讀取宿主 --foreground 變數避免淺色主題白字');
+assert.equal(DEFAULT_SETTINGS.resetFormat, 'compact', '預設重置倒數格式應為 compact');
+assert.deepEqual(validateSettings({ resetFormat: 'localized' }), { resetFormat: 'localized' });
+assert.deepEqual(validateSettings({ resetFormat: 'invalid' }), {});
+assert.ok(html.includes('data-seg-key="resetFormat"'), '設定頁應提供重置倒數中英格式切換');
+console.log('ALL V1.3.4 REGRESSION TESTS PASSED');

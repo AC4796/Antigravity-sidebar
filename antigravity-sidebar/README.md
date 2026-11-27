@@ -1,4 +1,4 @@
-# Antigravity 側邊欄監控（agy-sidebar v1.3.2）
+# Antigravity 側邊欄監控（agy-sidebar v1.3.4）
 
 參考 `lumidarin/agy-capsule` 精簡重寫而成的 **純側邊欄＋全繁體中文** Antigravity 桌面版插件。
 

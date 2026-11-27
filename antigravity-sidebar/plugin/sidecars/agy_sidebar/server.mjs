@@ -17,9 +17,9 @@ import { createUsageHistory } from './usage_history.mjs';
 const sidecarDir = dirname(fileURLToPath(import.meta.url));
 const pluginVersion = (() => {
   try {
-    return JSON.parse(readFileSync(resolve(sidecarDir, '../../plugin.json'), 'utf8')).version || '1.3.2';
+    return JSON.parse(readFileSync(resolve(sidecarDir, '../../plugin.json'), 'utf8')).version || '1.3.4';
   } catch {
-    return '1.3.2';
+    return '1.3.4';
   }
 })();
 

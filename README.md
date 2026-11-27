@@ -1,4 +1,4 @@
-# Antigravity 側邊欄監控（agy-sidebar v1.3.0）
+# Antigravity 側邊欄監控（agy-sidebar v1.3.4）
 
 參考 `lumidarin/agy-capsule` 精簡重寫而成的 **純側邊欄＋全繁體中文** Antigravity 桌面版插件。
 
@@ -29,3 +29,10 @@ chmod +x install.sh uninstall.sh scripts/manage-plugin.sh
 
 - Windows：`uninstall.bat`
 - macOS / Linux：`./uninstall.sh`
+
+## 資料來源與限制
+
+本插件為求極簡與穩定，已完整移除底欄膠囊與 CDP（`--remote-debugging-port`）注入，僅讀取本機 SQLite 對話資料庫與本機 Language Server 額度資訊：
+
+- **新對話**：在尚未送出第一筆請求並寫入本機 `.db` 前，不會預估上下文，送出第一筆請求後即自動顯示。
+- **純雲端對話**：未產生本機 SQLite 檔案的雲端對話暫不提供上下文與歷史用量統計。

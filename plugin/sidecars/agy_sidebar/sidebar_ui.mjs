@@ -1,9 +1,9 @@
 import { DEFAULT_SETTINGS } from './settings.mjs';
 import { createUsagePresentation } from './usage_ui.mjs';
 
-export const PANEL_VERSION = 4;
+export const PANEL_VERSION = 8;
 
-export function createSidebarHtml({ version = '1.3.0' } = {}) {
+export function createSidebarHtml({ version = '1.3.4' } = {}) {
   const safeVersion = String(version).replace(/[<>&"]/g, '');
   return `<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -11,55 +11,43 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Antigravity 側邊欄監控</title>
+  <script src="/preload.js"></script>
   <style>
-    :root {
-      --bg: var(--background, #121316);
-      --fg: var(--foreground, #f1f2f5);
-      --muted: var(--muted-foreground, #9699a6);
-      --card: var(--card-background, rgba(255, 255, 255, 0.042));
-      --card-elev: rgba(255, 255, 255, 0.07);
-      --border: var(--border-color, rgba(255, 255, 255, 0.095));
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --hover: rgba(255, 255, 255, 0.075);
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.16);
-      --green: #3fb950;
-      --amber: #e5a93c;
-      --red: #f06a72;
-      --seg-turn0: #60a5fa;
-      --seg-read: #34d399;
-      --seg-think: #c084fc;
-      --seg-out: #fb923c;
-      --track: rgba(148, 163, 184, 0.2);
-      --gap: 10px;
-      --pad: 12px;
-      --radius: 11px;
-    }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: var(--background, #f5f6f8);
-        --fg: var(--foreground, #18181b);
-        --muted: var(--muted-foreground, #646775);
-        --card: var(--card-background, #ffffff);
-        --card-elev: #eef0f5;
-        --border: var(--border-color, rgba(24, 24, 27, 0.09));
-        --border-strong: rgba(24, 24, 27, 0.16);
-        --hover: rgba(24, 24, 27, 0.045);
-        --accent: #2563eb;
-        --accent-soft: rgba(37, 99, 235, 0.12);
-        --track: rgba(100, 116, 139, 0.16);
-      }
-    }
-    body[data-density="standard"] { --gap: 13px; --pad: 14px; }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
-      background: var(--bg); color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--background, #141414);
+      color: var(--foreground, #ebebeb);
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei UI", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 13px; line-height: 1.45;
       -webkit-font-smoothing: antialiased;
       scrollbar-width: thin;
     }
+    body {
+      --sb-bg: var(--background, #141414);
+      --sb-fg: var(--foreground, #ebebeb);
+      --sb-muted: var(--muted-foreground, #8e8e93);
+      --sb-card: color-mix(in srgb, var(--foreground, #ebebeb) 3%, var(--background, #141414));
+      --sb-card-elev: color-mix(in srgb, var(--foreground, #ebebeb) 11%, var(--background, #141414));
+      --sb-border: color-mix(in srgb, var(--border, rgba(142, 142, 147, 0.24)) 80%, transparent);
+      --sb-border-strong: color-mix(in srgb, var(--foreground, #ebebeb) 18%, transparent);
+      --sb-hover: color-mix(in srgb, var(--foreground, #ebebeb) 6%, transparent);
+      --sb-diag-bg: color-mix(in srgb, var(--foreground, #ebebeb) 7%, var(--background, #141414));
+      --sb-accent: #388bfd;
+      --sb-accent-soft: color-mix(in srgb, #388bfd 16%, transparent);
+      --sb-green: #4ea84e;
+      --sb-amber: #d4940a;
+      --sb-red: #e06c75;
+      --seg-turn0: #d4940a;
+      --seg-read: #388bfd;
+      --seg-think: #00b386;
+      --seg-out: #e86a24;
+      --sb-track: rgba(142, 142, 147, 0.24);
+      --gap: 10px;
+      --pad: 12px;
+      --radius: 10px;
+    }
+    body[data-density="standard"] { --gap: 13px; --pad: 14px; }
     .app {
       padding: 10px;
       display: flex; flex-direction: column; gap: var(--gap);
@@ -68,80 +56,80 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
     .topbar { display: flex; align-items: center; gap: 6px; }
     .tabs {
       flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+      background: var(--sb-card); border: 1px solid var(--sb-border); border-radius: 9px;
     }
     .tab-btn {
-      appearance: none; border: 0; background: transparent; color: var(--muted);
+      appearance: none; border: 0; background: transparent; color: var(--sb-muted);
       font: inherit; font-size: 12.5px; font-weight: 600;
       padding: 5px 10px; border-radius: 6px; cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
-    .tab-btn:hover { color: var(--fg); }
+    .tab-btn:hover { color: var(--sb-fg); }
     .tab-btn[aria-selected="true"] {
-      background: var(--card-elev); color: var(--fg);
-      box-shadow: inset 0 0 0 1px var(--border-strong);
+      background: var(--sb-card-elev); color: var(--sb-fg);
+      box-shadow: inset 0 0 0 1px var(--sb-border-strong);
     }
     .icon-btn {
-      appearance: none; border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      appearance: none; border: 1px solid var(--sb-border); background: var(--sb-card); color: var(--sb-muted);
       width: 32px; height: 32px; border-radius: 9px;
       display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0; transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
-    .icon-btn:hover { background: var(--hover); color: var(--fg); border-color: var(--border-strong); }
+    .icon-btn:hover { background: var(--sb-hover); color: var(--sb-fg); border-color: var(--sb-border-strong); }
     .icon-btn.spinning svg { animation: spin 0.7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .view-stack { display: flex; flex-direction: column; gap: var(--gap); }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--sb-card); border: 1px solid var(--sb-border); border-radius: var(--radius);
       padding: var(--pad); display: flex; flex-direction: column; gap: 9px;
     }
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; }
     .card-title-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .card-title-icon { color: var(--muted); display: inline-flex; flex-shrink: 0; }
-    .card-title { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+    .card-title-icon { color: var(--sb-muted); display: inline-flex; flex-shrink: 0; }
+    .card-title { font-size: 12px; font-weight: 600; color: var(--sb-muted); letter-spacing: 0.02em; }
     .pill {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 500;
-      background: var(--hover); color: var(--muted); border: 1px solid var(--border);
+      background: var(--sb-hover); color: var(--sb-muted); border: 1px solid var(--sb-border);
       max-width: 175px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .pill.is-accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-    .pill.is-ok { background: rgba(63, 185, 80, 0.14); color: var(--green); border-color: transparent; }
+    .pill.is-accent { background: var(--sb-accent-soft); color: var(--sb-accent); border-color: transparent; }
+    .pill.is-ok { background: rgba(63, 185, 80, 0.14); color: var(--sb-green); border-color: transparent; }
     .mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
 
     .alert-box {
-      border-radius: var(--radius); padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 12px; border: 1px solid var(--sb-border);
       font-size: 12px; display: flex; flex-direction: column; gap: 5px;
     }
     .alert-box.is-error { border-color: rgba(240, 106, 114, 0.42); background: rgba(240, 106, 114, 0.1); }
     .alert-box.is-warning { border-color: rgba(229, 169, 60, 0.42); background: rgba(229, 169, 60, 0.1); }
     .alert-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .alert-title { font-weight: 600; }
-    .alert-detail { color: var(--muted); word-break: break-word; }
+    .alert-detail { color: var(--sb-muted); word-break: break-word; }
     .alert-diag {
-      padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.22);
+      padding: 6px 8px; border-radius: 6px; background: var(--sb-diag-bg);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px; color: var(--muted); word-break: break-all; max-height: 90px; overflow-y: auto;
+      font-size: 11px; color: var(--sb-muted); word-break: break-all; max-height: 90px; overflow-y: auto;
     }
     .mini-btn {
-      appearance: none; border: 1px solid var(--border-strong); background: var(--card); color: var(--fg);
+      appearance: none; border: 1px solid var(--sb-border-strong); background: var(--sb-card); color: var(--sb-fg);
       font: inherit; font-size: 11px; padding: 2px 8px; border-radius: 6px; cursor: pointer;
     }
-    .mini-btn:hover { background: var(--hover); }
+    .mini-btn:hover { background: var(--sb-hover); }
 
     .ctx-main { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
     .ctx-pct { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
-    .ctx-pct.tone-warning { color: var(--amber); }
-    .ctx-pct.tone-error { color: var(--red); }
-    .ctx-sub { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 11.5px; color: var(--muted); }
+    .ctx-pct.tone-warning { color: var(--sb-amber); }
+    .ctx-pct.tone-error { color: var(--sb-red); }
+    .ctx-sub { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 11.5px; color: var(--sb-muted); }
     .ctx-hint {
       font-size: 11.5px; padding: 5px 8px; border-radius: 7px;
-      border: 1px solid var(--border); color: var(--muted); background: var(--hover);
+      border: 1px solid var(--sb-border); color: var(--sb-muted); background: var(--sb-hover);
     }
-    .ctx-hint.tone-warning { border-color: rgba(229, 169, 60, 0.35); background: rgba(229, 169, 60, 0.1); color: var(--amber); }
-    .ctx-hint.tone-error { border-color: rgba(240, 106, 114, 0.38); background: rgba(240, 106, 114, 0.1); color: var(--red); }
-    .ctx-bar { height: 7px; border-radius: 999px; background: var(--track); overflow: hidden; display: flex; }
+    .ctx-hint.tone-warning { border-color: rgba(229, 169, 60, 0.35); background: rgba(229, 169, 60, 0.1); color: var(--sb-amber); }
+    .ctx-hint.tone-error { border-color: rgba(240, 106, 114, 0.38); background: rgba(240, 106, 114, 0.1); color: var(--sb-red); }
+    .ctx-bar { height: 7px; border-radius: 999px; background: var(--sb-track); overflow: hidden; display: flex; }
     .ctx-seg { height: 100%; transition: width 0.25s ease; }
     .ctx-seg.turn0 { background: var(--seg-turn0); }
     .ctx-seg.read { background: var(--seg-read); }
@@ -149,108 +137,123 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
     .ctx-seg.out { background: var(--seg-out); }
 
     .ctx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .ctx-cell { background: var(--hover); border-radius: 8px; padding: 6px 7px; display: flex; flex-direction: column; gap: 1px; }
-    .ctx-cell-label { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+    .ctx-cell { background: var(--sb-hover); border-radius: 8px; padding: 6px 7px; display: flex; flex-direction: column; gap: 1px; }
+    .ctx-cell-label { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--sb-muted); }
     .ctx-cell-val { font-size: 12.5px; font-weight: 600; }
-    .ctx-cell-pct { font-size: 10.5px; color: var(--muted); }
+    .ctx-cell-pct { font-size: 10.5px; color: var(--sb-muted); }
     .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; flex-shrink: 0; }
 
     .meta-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px;
+      padding-top: 8px; border-top: 1px solid var(--sb-border); font-size: 12px;
     }
-    .meta-label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+    .meta-label { display: flex; align-items: center; gap: 6px; color: var(--sb-muted); }
     .meta-val { display: flex; align-items: center; gap: 6px; font-weight: 500; }
     .cache-meter {
       display: inline-block; width: 52px; height: 5px; border-radius: 999px;
-      background: var(--track); overflow: hidden;
+      background: var(--sb-track); overflow: hidden;
     }
     .cache-meter-fill { display: block; height: 100%; width: 0%; border-radius: 999px; transition: width 0.25s ease; }
 
     .turn-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      padding-top: 8px; border-top: 1px solid var(--border);
+      padding-top: 8px; border-top: 1px solid var(--sb-border);
     }
     .turn-item { display: flex; flex-direction: column; gap: 1px; }
-    .turn-item-label { font-size: 11px; color: var(--muted); }
+    .turn-item-label { font-size: 11px; color: var(--sb-muted); }
     .turn-item-val { font-size: 12px; font-weight: 600; }
 
     .quota-list { display: flex; flex-direction: column; gap: 9px; }
     .quota-group { display: flex; flex-direction: column; gap: 4px; }
-    .quota-group + .quota-group { padding-top: 8px; border-top: 1px solid var(--border); }
+    .quota-group + .quota-group { padding-top: 8px; border-top: 1px solid var(--sb-border); }
     .quota-group-title { font-size: 12px; font-weight: 600; }
     .quota-bucket { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; padding: 2px 0; }
     .quota-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .quota-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .quota-reset { font-size: 11px; color: var(--muted); }
+    .quota-reset { font-size: 11px; color: var(--sb-muted); }
     .quota-pct { font-weight: 600; min-width: 34px; text-align: right; }
     .quota-bar-track {
       display: inline-block; width: 68px; height: 5px; border-radius: 999px;
-      background: var(--track); overflow: hidden;
+      background: var(--sb-track); overflow: hidden;
     }
     .quota-bar-fill { display: block; height: 100%; border-radius: 999px; }
 
     .seg-controls {
-      display: inline-flex; gap: 2px; background: var(--hover);
-      padding: 2px; border-radius: 7px; border: 1px solid var(--border);
+      display: inline-flex; gap: 2px; background: var(--sb-hover);
+      padding: 2px; border-radius: 7px; border: 1px solid var(--sb-border);
     }
     .seg-btn {
-      appearance: none; border: 0; background: transparent; color: var(--muted);
+      appearance: none; border: 0; background: transparent; color: var(--sb-muted);
       font: inherit; font-size: 11px; padding: 3px 8px; border-radius: 5px; cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
-    .seg-btn:hover:not(:disabled) { color: var(--fg); }
+    .seg-btn:hover:not(:disabled) { color: var(--sb-fg); }
     .seg-btn.active {
-      background: var(--card-elev); color: var(--fg); font-weight: 600;
+      background: var(--sb-card-elev); color: var(--sb-fg); font-weight: 600;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
     }
     .seg-btn:disabled { opacity: 0.35; cursor: default; }
 
-    .usage-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .usage-stat { background: var(--hover); border-radius: 8px; padding: 6px 7px; display: flex; flex-direction: column; gap: 2px; }
-    .usage-stat-label { font-size: 10.5px; color: var(--muted); }
-    .usage-stat-val { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .usage-heat-grid { display: flex; gap: 2px; overflow-x: auto; padding: 2px 0; }
-    .usage-col { display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; }
-    .usage-week-strip { display: flex; gap: 3px; flex-wrap: wrap; }
-    .usage-cell { display: block; width: 9px; height: 9px; border-radius: 2px; background: var(--track); }
-    .usage-week-cell { width: 11px; height: 11px; }
-    .usage-cell-future { opacity: 0.25; }
-    .usage-cell[data-level="1"] { background: rgba(59, 130, 246, 0.32); }
-    .usage-cell[data-level="2"] { background: rgba(59, 130, 246, 0.56); }
-    .usage-cell[data-level="3"] { background: rgba(59, 130, 246, 0.8); }
-    .usage-cell[data-level="4"] { background: #3b82f6; }
-    .usage-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 10.5px; color: var(--muted); }
-    .usage-empty, .usage-note { font-size: 12px; color: var(--muted); }
-
-    .model-range-label { font-size: 11px; color: var(--muted); }
-    .model-bars { display: flex; align-items: flex-end; gap: 4px; height: 76px; padding: 6px 2px 2px; border-bottom: 1px solid var(--border); }
-    .model-bar-col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
-    .model-bar-track { width: 100%; height: 100%; display: flex; flex-direction: column-reverse; gap: 1px; }
-    .model-bar-track i { display: block; width: 100%; border-radius: 2px; }
-    .model-legend { display: flex; flex-direction: column; gap: 4px; }
-    .model-legend-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; gap: 8px; }
-    .model-legend-name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .model-legend-val { font-variant-numeric: tabular-nums; color: var(--muted); flex-shrink: 0; }
+    .usage-card-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; container-type: inline-size; container-name: usage; font-variant-numeric: tabular-nums; }
+    .usage-empty, .usage-note, .usage-foot, .usage-total > span { font-size: 11.5px; color: var(--sb-muted); }
+    .usage-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .usage-total { display: flex; flex-direction: column; min-width: 0; }
+    .usage-total > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .usage-total > b { overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 600; white-space: nowrap; color: color-mix(in srgb, var(--foreground, #ebebeb) 88%, transparent); }
+    .usage-heat { --usage-cell: 10px; display: flex; justify-content: flex-end; gap: 2px; width: fit-content; max-width: 100%; padding-top: 14px; overflow: hidden; }
+    .usage-heat-col { position: relative; flex: none; display: flex; flex-direction: column; gap: 2px; }
+    .usage-heat-month { position: absolute; left: 0; top: -14px; font-size: 10px; line-height: 12px; white-space: nowrap; color: var(--sb-muted); }
+    .usage-heat-col:nth-last-child(-n+2) .usage-heat-month { left: auto; right: 0; }
+    .usage-cell { display: block; flex: none; width: var(--usage-cell, 8px); height: var(--usage-cell, 8px); border-radius: 2px; background: color-mix(in srgb, var(--foreground, #ebebeb) 9%, transparent); }
+    .usage-heat[data-scale="week"] .usage-cell { height: calc(7 * var(--usage-cell) + 12px); }
+    .usage-cell[data-level="1"] { background: color-mix(in srgb, #388bfd 30%, transparent); }
+    .usage-cell[data-level="2"] { background: color-mix(in srgb, #388bfd 52%, transparent); }
+    .usage-cell[data-level="3"] { background: color-mix(in srgb, #388bfd 76%, transparent); }
+    .usage-cell[data-level="4"] { background: #388bfd; }
+    .usage-cell[data-future] { visibility: hidden; }
+    @container usage (width < 634px) { .usage-heat-col:nth-last-child(n+40) { display: none; } }
+    @container usage (width < 466px) { .usage-heat-col:nth-last-child(n+27) { display: none; } }
+    @container usage (width < 310px) { .usage-heat-col:nth-last-child(n+22) { display: none; } }
+    @container usage (width < 250px) { .usage-heat-col:nth-last-child(n+18) { display: none; } }
+    @container usage (width < 202px) { .usage-heat-col:nth-last-child(n+14) { display: none; } }
+    .usage-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .usage-foot > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .usage-legend { display: inline-flex; flex-shrink: 0; align-items: center; gap: 3px; }
+    .usage-nav { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--sb-muted); }
+    .usage-nav button { flex: none; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; font-size: 14px; line-height: 1; cursor: pointer; }
+    .usage-nav button:hover:enabled { color: var(--sb-fg); background: var(--sb-hover); }
+    .usage-nav button:disabled { opacity: .35; cursor: default; }
+    .usage-range { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .usage-nav-total { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: auto; white-space: nowrap; color: color-mix(in srgb, var(--foreground, #ebebeb) 88%, transparent); }
+    .usage-bars { display: flex; gap: 3px; height: 72px; margin-bottom: 14px; border-bottom: 1px solid var(--sb-border); }
+    .usage-bar { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+    .usage-bar-stack { display: flex; flex-direction: column-reverse; width: 100%; max-width: 16px; min-height: 2px; border-radius: 2px 2px 0 0; overflow: hidden; }
+    .usage-bar-x { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font-size: 9.5px; line-height: 14px; white-space: nowrap; color: var(--sb-muted); }
+    .usage-models { display: flex; flex-direction: column; gap: 5px; }
+    .usage-model { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; align-items: center; column-gap: 8px; font-size: 12px; }
+    .usage-dot { width: 10px; height: 10px; border-radius: 3px; }
+    .usage-model-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sb-fg); }
+    .usage-model-share { min-width: 30px; text-align: right; color: var(--sb-muted); }
+    .usage-model-tokens { min-width: 40px; text-align: right; white-space: nowrap; font-weight: 500; color: color-mix(in srgb, var(--foreground, #ebebeb) 88%, transparent); }
 
     /* 配置面板 */
     .settings-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0; }
-    .settings-banner-text { font-size: 11.5px; color: var(--muted); }
+    .settings-banner-text { font-size: 11.5px; color: var(--sb-muted); }
     .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .preset-btn {
       appearance: none; text-align: left; cursor: pointer;
-      border: 1px solid var(--border); background: var(--hover); color: var(--fg);
+      border: 1px solid var(--sb-border); background: var(--sb-hover); color: var(--sb-fg);
       border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;
       transition: border-color 0.15s, background 0.15s;
     }
-    .preset-btn:hover { border-color: var(--border-strong); }
-    .preset-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+    .preset-btn:hover { border-color: var(--sb-border-strong); }
+    .preset-btn.active { border-color: var(--sb-accent); background: var(--sb-accent-soft); }
     .preset-title { font-size: 12px; font-weight: 600; }
-    .preset-desc { font-size: 10.5px; color: var(--muted); }
+    .preset-desc { font-size: 10.5px; color: var(--sb-muted); }
 
     .live-preview {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 10px; border-radius: 8px; background: var(--hover); border: 1px dashed var(--border-strong);
+      padding: 8px 10px; border-radius: 8px; background: var(--sb-hover); border: 1px dashed var(--sb-border-strong);
       font-size: 11.5px;
     }
     .live-preview-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -259,17 +262,17 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
     .setting-row:first-child { padding-top: 2px; }
     .setting-row:last-child { padding-bottom: 2px; }
-    .setting-row + .setting-row { border-top: 1px solid var(--border); }
+    .setting-row + .setting-row { border-top: 1px solid var(--sb-border); }
     .setting-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
     .setting-name { font-size: 12.5px; font-weight: 500; }
-    .setting-desc { font-size: 11px; color: var(--muted); }
+    .setting-desc { font-size: 11px; color: var(--sb-muted); }
     .setting-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .switch { position: relative; display: inline-flex; width: 34px; height: 20px; flex-shrink: 0; cursor: pointer; }
     .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
     .switch-track {
       position: absolute; inset: 0; border-radius: 999px;
-      background: var(--track); border: 1px solid var(--border);
+      background: var(--sb-track); border: 1px solid var(--sb-border);
       transition: background 0.18s ease, border-color 0.18s ease;
     }
     .switch-track::after {
@@ -277,74 +280,75 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
       border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .switch input:checked + .switch-track { background: var(--accent); border-color: var(--accent); }
+    .switch input:checked + .switch-track { background: var(--sb-accent); border-color: var(--sb-accent); }
     .switch input:checked + .switch-track::after { transform: translateX(14px); }
-    .switch input:focus-visible + .switch-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .switch input:focus-visible + .switch-track { outline: 2px solid var(--sb-accent); outline-offset: 2px; }
 
     .num-group { display: inline-flex; align-items: center; gap: 4px; transition: opacity 0.15s; }
     .num-group.is-disabled { opacity: 0.42; pointer-events: none; }
     .num-unit {
-      display: inline-flex; align-items: center; background: var(--hover);
-      border: 1px solid var(--border); border-radius: 7px; padding: 2px 6px 2px 4px; gap: 2px;
+      display: inline-flex; align-items: center; background: var(--sb-hover);
+      border: 1px solid var(--sb-border); border-radius: 7px; padding: 2px 6px 2px 4px; gap: 2px;
     }
     .num-unit input {
-      width: 32px; border: 0; background: transparent; color: var(--fg);
+      width: 32px; border: 0; background: transparent; color: var(--sb-fg);
       font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; outline: none;
       -moz-appearance: textfield;
     }
     .num-unit input::-webkit-outer-spin-button,
     .num-unit input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .num-unit span { font-size: 10.5px; color: var(--muted); }
+    .num-unit span { font-size: 10.5px; color: var(--sb-muted); }
 
     .setting-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0 6px; }
-    .setting-sub-label { font-size: 11.5px; color: var(--muted); }
+    .setting-sub-label { font-size: 11.5px; color: var(--sb-muted); }
     .reset-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 2px; }
     .danger-btn {
       appearance: none; border: 1px solid rgba(240, 106, 114, 0.38); background: rgba(240, 106, 114, 0.08);
-      color: var(--red); font: inherit; font-size: 12px; font-weight: 500;
+      color: var(--sb-red); font: inherit; font-size: 12px; font-weight: 500;
       padding: 5px 11px; border-radius: 7px; cursor: pointer; transition: background 0.15s;
     }
     .danger-btn:hover { background: rgba(240, 106, 114, 0.18); }
-    .footer-note { text-align: center; font-size: 11px; color: var(--muted); padding: 2px 0 6px; }
+    .footer-note { text-align: center; font-size: 11px; color: var(--sb-muted); padding: 2px 0 6px; }
     
     .status-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0;
+      width: 7px; height: 7px; border-radius: 50%; background: var(--sb-green); flex-shrink: 0;
       box-shadow: 0 0 0 2px rgba(63, 185, 80, 0.2);
     }
+    .status-dot.is-pending { background: var(--sb-muted); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sb-muted) 24%, transparent); }
     .status-dot.is-active { animation: pulse-dot 1.4s ease-in-out infinite; }
-    .status-dot.is-warn { background: var(--amber); box-shadow: 0 0 0 2px rgba(229, 169, 60, 0.24); }
+    .status-dot.is-warn { background: var(--sb-amber); box-shadow: 0 0 0 2px rgba(229, 169, 60, 0.24); }
     @keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
     .collapse-trigger {
       appearance: none; border: 0; background: transparent; padding: 0; color: inherit;
       font: inherit; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
     }
-    .collapse-chevron { transition: transform 0.16s ease; color: var(--muted); }
+    .collapse-chevron { transition: transform 0.16s ease; color: var(--sb-muted); }
     .card.is-collapsed .collapse-chevron { transform: rotate(-90deg); }
     .card.is-collapsed .card-body { display: none; }
     .model-axis {
       display: flex; align-items: center; justify-content: space-between;
-      font-size: 10px; color: var(--muted); padding: 2px 2px 0;
+      font-size: 10px; color: var(--sb-muted); padding: 2px 2px 0;
     }
     .action-btn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .subtle-btn {
-      appearance: none; border: 1px solid var(--border-strong); background: var(--hover);
-      color: var(--fg); font: inherit; font-size: 11.5px; font-weight: 500;
+      appearance: none; border: 1px solid var(--sb-border-strong); background: var(--sb-hover);
+      color: var(--sb-fg); font: inherit; font-size: 11.5px; font-weight: 500;
       padding: 5px 10px; border-radius: 7px; cursor: pointer; transition: background 0.15s;
     }
-    .subtle-btn:hover { background: var(--card-elev); }
+    .subtle-btn:hover { background: var(--sb-card-elev); }
     .import-box { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
     .import-box textarea {
       width: 100%; min-height: 68px; resize: vertical; padding: 7px 8px;
-      border-radius: 7px; border: 1px solid var(--border-strong); background: var(--hover);
-      color: var(--fg); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      border-radius: 7px; border: 1px solid var(--sb-border-strong); background: var(--sb-hover);
+      color: var(--sb-fg); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11px; outline: none;
     }
     .ctx-copy-btn {
-      appearance: none; border: 0; background: transparent; color: var(--muted);
+      appearance: none; border: 0; background: transparent; color: var(--sb-muted);
       padding: 2px 4px; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center;
       font-size: 11px; gap: 3px; transition: background 0.15s, color 0.15s;
     }
-    .ctx-copy-btn:hover { background: var(--hover); color: var(--fg); }
+    .ctx-copy-btn:hover { background: var(--sb-hover); color: var(--sb-fg); }
 
     [hidden] { display: none !important; }
   </style>
@@ -362,7 +366,7 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
           <button class="tab-btn" id="tab-stats" role="tab" aria-selected="true" data-tab="stats" title="快捷鍵 1">統計</button>
           <button class="tab-btn" id="tab-settings" role="tab" aria-selected="false" data-tab="settings" title="快捷鍵 2">設定</button>
         </div>
-        <span class="status-dot" id="status-dot" title="已連線"></span>
+        <span class="status-dot is-pending" id="status-dot" title="連線中…"></span>
         <button class="icon-btn" id="btn-refresh" title="立即重新整理（快捷鍵 R）" aria-label="重新整理">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
@@ -440,14 +444,14 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
             <span class="meta-val mono">
               <span class="cache-meter" id="cache-meter" hidden><span class="cache-meter-fill" id="cache-meter-fill"></span></span>
               <span id="cache-pct">0%</span>
-              <span id="cache-countdown" style="font-size:11px;color:var(--muted)"></span>
+              <span id="cache-countdown" style="font-size:11px;color:var(--sb-muted)"></span>
             </span>
           </div>
 
           <div class="meta-row" id="row-req">
             <span class="meta-label">最近請求</span>
             <span class="meta-val mono">
-              <span id="req-timing" style="color:var(--muted)">—</span>
+              <span id="req-timing" style="color:var(--sb-muted)">—</span>
               <span id="req-speed">—</span>
             </span>
           </div>
@@ -493,7 +497,7 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
               <button class="seg-btn" data-activity-mode="weekly">每週</button>
             </div>
           </div>
-          <div class="card-body" id="usage-activity-body"><div class="usage-empty">正在讀取本機對話…</div></div>
+          <div class="card-body usage-card-body" id="usage-activity-body"><div class="usage-note">正在讀取本機對話…</div></div>
         </div>
 
         <div class="card" id="card-usage-model" data-collapsible="usage-model">
@@ -502,19 +506,13 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
               <svg class="collapse-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
               <span class="card-title">按模型統計</span>
             </button>
-            <div style="display:flex;align-items:center;gap:4px;">
-              <div class="seg-controls">
-                <button class="seg-btn active" data-model-gran="day">日</button>
-                <button class="seg-btn" data-model-gran="week">週</button>
-                <button class="seg-btn" data-model-gran="month">月</button>
-              </div>
-              <div class="seg-controls">
-                <button class="seg-btn" id="model-older" title="更早">‹</button>
-                <button class="seg-btn" id="model-newer" title="更晚" disabled>›</button>
-              </div>
+            <div class="seg-controls">
+              <button class="seg-btn active" data-model-gran="day">日</button>
+              <button class="seg-btn" data-model-gran="week">週</button>
+              <button class="seg-btn" data-model-gran="month">月</button>
             </div>
           </div>
-          <div class="card-body" id="usage-model-body"><div class="usage-empty">正在讀取本機對話…</div></div>
+          <div class="card-body usage-card-body" id="usage-model-body"><div class="usage-note">正在讀取本機對話…</div></div>
         </div>
       </section>
 
@@ -595,7 +593,7 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
                 <span class="setting-sub-label">變黃／過期閾值</span>
                 <div class="num-group" id="group-cache-threshold">
                   <label class="num-unit"><input type="number" name="cacheWarnMin" min="1" max="998" /><span>分</span></label>
-                  <span style="color:var(--muted);font-size:11px;">／</span>
+                  <span style="color:var(--sb-muted);font-size:11px;">／</span>
                   <label class="num-unit"><input type="number" name="cacheColdMin" min="2" max="999" /><span>分</span></label>
                 </div>
               </div>
@@ -652,6 +650,13 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
               </div>
             </div>
             <div class="setting-row">
+              <span class="setting-info"><span class="setting-name">重置倒數</span><span class="setting-desc">切換模型額度重置時間為英文簡寫或中文</span></span>
+              <div class="seg-controls" data-seg-key="resetFormat">
+                <button class="seg-btn" data-seg-val="compact" title="英文簡寫">4h 55m</button>
+                <button class="seg-btn" data-seg-val="localized" title="繁體中文">4小時55分</button>
+              </div>
+            </div>
+            <div class="setting-row">
               <span class="setting-info"><span class="setting-name">更新頻率</span><span class="setting-desc">閒置與隱藏時會自動降頻省電</span></span>
               <div class="seg-controls" data-seg-key="pollIntervalMs" data-seg-type="number">
                 <button class="seg-btn" data-seg-val="1000">1秒</button>
@@ -673,7 +678,7 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
             <textarea id="import-textarea" placeholder="貼上匯出的設定 JSON…"></textarea>
             <div class="action-btn-row" style="justify-content:flex-end;">
               <button class="subtle-btn" id="btn-cancel-import">取消</button>
-              <button class="subtle-btn" id="btn-apply-import" style="border-color:var(--accent);color:var(--accent);">套用匯入</button>
+              <button class="subtle-btn" id="btn-apply-import" style="border-color:var(--sb-accent);color:var(--sb-accent);">套用匯入</button>
             </div>
           </div>
         </div>
@@ -745,18 +750,23 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
       return h < 10 && rem ? h + ' 時 ' + rem + ' 分' : h + ' 時';
     }
 
-    function formatReset(resetTime, nowMs) {
+    function formatReset(resetTime, nowMs, mode = prefs.resetFormat) {
       if (!resetTime) return '—';
-      const target = Date.parse(resetTime);
-      if (!Number.isFinite(target)) return '—';
-      const diffSec = Math.max(0, Math.floor((target - nowMs) / 1000));
-      if (diffSec < 60) return '即將重置';
-      const mins = Math.floor(diffSec / 60);
-      const hours = Math.floor(mins / 60);
-      const days = Math.floor(hours / 24);
-      if (days > 0) return days + '天' + (hours % 24 ? (hours % 24) + '時' : '');
-      if (hours > 0) return hours + '時' + (mins % 60 ? (mins % 60) + '分' : '');
-      return mins + '分';
+      const diffMs = Date.parse(resetTime) - nowMs;
+      if (!Number.isFinite(diffMs)) return '—';
+      if (diffMs <= 0) return '即將重置';
+      const totalMin = Math.floor(diffMs / 60000);
+      const d = Math.floor(totalMin / 1440);
+      const h = Math.floor((totalMin % 1440) / 60);
+      const m = totalMin % 60;
+      if (mode === 'localized') {
+        if (d > 0) return d + '天' + h + '小時';
+        if (h > 0) return h + '小時' + m + '分';
+        return Math.max(1, m) + '分鐘';
+      }
+      if (d > 0) return d + 'd ' + String(h).padStart(2, '0') + 'h';
+      if (h > 0) return h + 'h ' + String(m).padStart(2, '0') + 'm';
+      return Math.max(1, m) + 'm';
     }
 
     function makeRingSvg(frac, color, size = 15) {
@@ -821,6 +831,7 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
     let lastData = null;
     let usageData = null;
     let lastUsageFetchMs = 0;
+    let usageRetryAfterMs = 0;
     let panelLocked = false;
     let refreshing = false;
     let refreshFailures = 0;
@@ -887,8 +898,9 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
         : prefs.cacheIndicator === 'ring'
           ? makeRingSvg(0.45, '#3fb950', 14)
           : '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6.5 4.8 9.2 10 3"/></svg>';
-      el.innerHTML = '<span style="color:var(--muted)">預覽</span>'
-        + '<span class="live-preview-item mono">' + quotaVis + '<span>額度 78%</span></span>'
+      const resetSample = prefs.resetFormat === 'localized' ? '4小時55分' : '4h 55m';
+      el.innerHTML = '<span style="color:var(--sb-muted)">預覽</span>'
+        + '<span class="live-preview-item mono">' + quotaVis + '<span>78% · ' + resetSample + '</span></span>'
         + '<span class="live-preview-item mono">' + cacheVis + '<span>快取 85%</span></span>';
     }
 
@@ -1024,14 +1036,15 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
         pctEl.className = 'ctx-pct mono' + (tone ? ' tone-' + tone : '');
 
         $('ctx-frac').textContent = formatTokens(ctx) + ' / ' + (hasMax ? formatTokens(maxCtx) : '--');
-        $('ctx-status').textContent = ctx <= 0
-          ? '新對話'
-          : (hasMax ? '剩餘 ' + formatTokens(Math.max(0, maxCtx - ctx)) : '') + (totalReqs > 0 ? ' · ' + totalReqs + ' 次請求' : '');
+        const statusParts = [];
+        if (hasMax) statusParts.push('剩餘 ' + formatTokens(Math.max(0, maxCtx - ctx)));
+        if (totalReqs > 0) statusParts.push(totalReqs + ' 次請求');
+        $('ctx-status').textContent = ctx <= 0 ? '新對話' : (statusParts.join(' · ') || '統計中');
 
         const hintEl = $('ctx-hint');
         if (ctx <= 0) {
           hintEl.className = 'ctx-hint';
-          hintEl.textContent = '尚無本機上下文資料，送出訊息後將自動顯示。';
+          hintEl.textContent = '尚無本機上下文資料（新對話送出第一筆請求後自動顯示；純雲端無本機記錄之對話不提供統計）。';
           hintEl.hidden = false;
         } else if (tone === 'error') {
           hintEl.className = 'ctx-hint tone-error';
@@ -1232,7 +1245,7 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
       const minuteBucket = Math.floor(now / 60000);
       const staleAt = Number.isFinite(d.quotaStaleAt) ? d.quotaStaleAt : 0;
       const groups = Array.isArray(d.quotaGroups) ? d.quotaGroups : [];
-      let quotaSig = (d.cloudPaygo ? '1' : '0') + '|' + staleAt + '|' + prefs.quotaIndicator + '|' + (prefs.hideUnavailableQuota ? '1' : '0') + '|' + minuteBucket;
+      let quotaSig = (d.cloudPaygo ? '1' : '0') + '|' + staleAt + '|' + prefs.quotaIndicator + '|' + (prefs.resetFormat || 'compact') + '|' + (prefs.hideUnavailableQuota ? '1' : '0') + '|' + minuteBucket;
       for (const g of groups) {
         quotaSig += ';' + (g.displayName || '');
         for (const b of g.buckets || []) {
@@ -1270,9 +1283,9 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
           const hasFrac = Number.isFinite(b.remainingFraction);
           const frac = hasFrac ? Math.max(0, Math.min(1, b.remainingFraction)) : 0;
           const pct = hasFrac ? Math.round(frac * 100) : null;
-          const color = hasFrac ? quotaColor(frac) : 'var(--muted)';
+          const color = hasFrac ? quotaColor(frac) : 'var(--sb-muted)';
           const label = b.window === '5h' ? '5 小時' : b.window === 'weekly' ? '每週' : (b.displayName || b.window || '額度');
-          const resetShort = formatReset(b.resetTime, now);
+          const resetShort = formatReset(b.resetTime, now, prefs.resetFormat);
           const dt = b.resetTime ? new Date(b.resetTime) : null;
           const tip = dt && Number.isFinite(dt.getTime())
             ? '重置時間：' + dt.toLocaleString('zh-TW', { hour12: false })
@@ -1291,26 +1304,25 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
     }
 
     function renderUsage(force = false) {
+      const todayKey = usageUi.localDay();
       if (prefs.showUsageActivity !== false) {
-        const containerWidth = $('card-usage-activity')?.clientWidth || 280;
-        const maxWeeks = Math.max(10, Math.floor((containerWidth - 28) / 11));
-        const actSig = [activityMode, maxWeeks, usageData?.days?.length ?? -1, usageData?.unread ?? 0, lastUsageFetchMs].join('|');
+        const actSig = [todayKey, activityMode, usageData?.days?.length ?? -1, usageData?.unread ?? 0, lastUsageFetchMs].join('|');
         if (force || actSig !== sigs.activity) {
           sigs.activity = actSig;
-          $('usage-activity-body').innerHTML = usageUi.renderActivityHtml(usageData, activityMode, maxWeeks);
+          $('usage-activity-body').innerHTML = usageUi.renderActivityHtml(usageData, activityMode);
         }
       }
       if (prefs.showModelUsage !== false) {
-        const modSig = [modelGran, modelPage, usageData?.days?.length ?? -1, lastUsageFetchMs].join('|');
+        const showUnread = prefs.showUsageActivity === false;
+        const modSig = [todayKey, modelGran, modelPage, showUnread ? 1 : 0, usageData?.days?.length ?? -1, lastUsageFetchMs].join('|');
         if (force || modSig !== sigs.model) {
           sigs.model = modSig;
-          $('usage-model-body').innerHTML = usageUi.renderModelUsageHtml(usageData, modelGran, modelPage);
-          $('model-newer').disabled = modelPage <= 0;
+          $('usage-model-body').innerHTML = usageUi.renderModelUsageHtml(usageData, modelGran, modelPage, { showUnread });
         }
       }
     }
 
-    function computeUsageSig(d) {
+    function computeUsageSig(d, todayKey = usageUi.localDay()) {
       const days = d?.days || [];
       let reqs = d?.undated?.requests || 0;
       let tok = (d?.undated?.uncached || 0) + (d?.undated?.cacheRead || 0) + (d?.undated?.cacheWrite || 0) + (d?.undated?.output || 0);
@@ -1318,19 +1330,20 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
         reqs += day.requests || 0;
         tok += (day.uncached || 0) + (day.cacheRead || 0) + (day.cacheWrite || 0) + (day.output || 0);
       }
-      return days.length + '|' + (days.at(-1)?.date || '') + '|' + reqs + '|' + tok + '|' + (d?.unread || 0);
+      return todayKey + '|' + days.length + '|' + (days.at(-1)?.date || '') + '|' + reqs + '|' + tok + '|' + (d?.unread || 0);
     }
 
     async function refreshUsage(force = false) {
       if (panelLocked || document.hidden || usageRefreshing) return;
       if (prefs.showUsageActivity === false && prefs.showModelUsage === false) return;
       const now = Date.now();
-      if (!force && now - lastUsageFetchMs < 20000) return;
+      if (!force && (now < usageRetryAfterMs || now - lastUsageFetchMs < 20000)) return;
       usageRefreshing = true;
-      lastUsageFetchMs = now;
       try {
         const res = await postApi('/api/usage', { conversationId: currentConversationId(), force }, 25000);
         const d = await res.json();
+        lastUsageFetchMs = Date.now();
+        usageRetryAfterMs = 0;
         if (d?.enabled) {
           const nextSig = computeUsageSig(d);
           usageData = d;
@@ -1339,8 +1352,9 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
             renderUsage(true);
           }
         }
-      } catch {}
-      finally { usageRefreshing = false; }
+      } catch {
+        usageRetryAfterMs = Date.now() + 5000;
+      } finally { usageRefreshing = false; }
     }
 
     function computeNextDelayMs() {
@@ -1392,9 +1406,20 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
         if (!savingSettings && !pendingPatch && d?.prefs) {
           const pv = Number(d.prefsVersion);
           if (!Number.isFinite(pv) || pv !== lastPrefsVersion) {
+            const prevActivity = prefs.showUsageActivity !== false;
+            const prevModel = prefs.showModelUsage !== false;
             if (Number.isFinite(pv)) lastPrefsVersion = pv;
             prefs = { ...prefs, ...d.prefs };
             applyPrefsToDom();
+            invalidateRenderSigs();
+            const activityTurnedOn = !prevActivity && prefs.showUsageActivity !== false;
+            const modelTurnedOn = !prevModel && prefs.showModelUsage !== false;
+            if (activityTurnedOn || modelTurnedOn) {
+              lastUsageFetchMs = 0;
+              usageRetryAfterMs = 0;
+              renderUsage(true);
+              if (activeTab === 'stats') void refreshUsage(true);
+            }
           }
         }
         if (activeTab === 'stats') renderStats(d);
@@ -1483,8 +1508,14 @@ export function createSidebarHtml({ version = '1.3.0' } = {}) {
       });
     }
 
-    $('model-older').addEventListener('click', () => { modelPage++; renderUsage(true); });
-    $('model-newer').addEventListener('click', () => { if (modelPage > 0) { modelPage--; renderUsage(true); } });
+    $('usage-model-body').addEventListener('click', e => {
+      const btn = e.target.closest('[data-usage-shift]');
+      if (!btn || btn.disabled) return;
+      const delta = Number(btn.dataset.usageShift);
+      if (delta < 0) modelPage++;
+      else if (delta > 0 && modelPage > 0) modelPage--;
+      renderUsage(true);
+    });
 
     function commitNumberInput(el) {
       const min = Number(el.min);
