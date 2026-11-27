@@ -116,7 +116,7 @@ assert.equal(tq.isActive, true);
 assert.deepEqual(tq.waits, [2.2]);
 
 // 6. 繁體中文側邊欄 HTML 結構與零底欄殘留測試
-const html = createSidebarHtml({ version: '1.3.0' });
+const html = createSidebarHtml({ version: '1.0.0' });
 assert.ok(html.includes('lang="zh-Hant"'));
 assert.ok(html.includes('上下文視窗'));
 assert.ok(html.includes('設定備份與重置'));
@@ -175,4 +175,4 @@ assert.equal(DEFAULT_SETTINGS.resetFormat, 'compact', '預設重置倒數格式�
 assert.deepEqual(validateSettings({ resetFormat: 'localized' }), { resetFormat: 'localized' });
 assert.deepEqual(validateSettings({ resetFormat: 'invalid' }), {});
 assert.ok(html.includes('data-seg-key="resetFormat"'), '設定頁應提供重置倒數中英格式切換');
-console.log('ALL V1.3.4 REGRESSION TESTS PASSED');
+console.log('ALL V1.0.0 REGRESSION TESTS PASSED');

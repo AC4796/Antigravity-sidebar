@@ -1,16 +1,16 @@
 import { DEFAULT_SETTINGS } from './settings.mjs';
 import { createUsagePresentation } from './usage_ui.mjs';
 
-export const PANEL_VERSION = 8;
+export const PANEL_VERSION = 9;
 
-export function createSidebarHtml({ version = '1.3.4' } = {}) {
+export function createSidebarHtml({ version = '1.0.0' } = {}) {
   const safeVersion = String(version).replace(/[<>&"]/g, '');
   return `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Antigravity 側邊欄監控</title>
+  <title>哈基米</title>
   <script src="/preload.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -683,7 +683,7 @@ export function createSidebarHtml({ version = '1.3.4' } = {}) {
           </div>
         </div>
 
-        <div class="footer-note">Antigravity 側邊欄監控 v${safeVersion} · 純側邊欄精簡版（繁體中文）</div>
+        <div class="footer-note">哈基米 v${safeVersion} · 純側邊欄精簡版（繁體中文）</div>
       </section>
     </div>
   </div>
@@ -1577,7 +1577,7 @@ export function createSidebarHtml({ version = '1.3.4' } = {}) {
       const btn = $('btn-copy-summary');
       const d = lastData || {};
       const lines = [
-        '【Antigravity 側邊欄監控摘要】',
+        '【哈基米摘要】',
         '模型：' + (d.modelName || d.subagent?.model || '未知'),
         '上下文：' + $('ctx-pct').textContent + '（' + $('ctx-frac').textContent + '）',
         '快取命中率：' + $('cache-pct').textContent,

@@ -3,17 +3,17 @@
   "args": [
     "server.mjs"
   ],
-  "description": "精簡版繁體中文側邊欄監控面板，直接讀取本機對話資料庫與額度資訊，不注入底欄膠囊。",
-  "display_name": "側邊欄監控",
+  "description": "精簡版繁體中文哈基米面板，直接讀取本機對話資料庫與額度資訊，不注入底欄膠囊。",
+  "display_name": "哈基米",
   "has_web_ui": true,
   "restart_policy": "always",
   "ui_config": {
-    "display_name": "側邊欄監控",
+    "display_name": "哈基米",
     "views": [
       {
         "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
         "path": "/",
-        "title": "側邊欄監控"
+        "title": "哈基米"
       }
     ]
   }

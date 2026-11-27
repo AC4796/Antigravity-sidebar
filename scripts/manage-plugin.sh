@@ -40,5 +40,5 @@ find "$DST" ! -path "$DST" -prune ! -name '.update-in-progress' -exec rm -rf -- 
 cp -R "$SRC/." "$DST/"
 
 printf '已安裝／更新 agy-sidebar 至 %s\n' "$DST"
-printf '首次安裝請於 Antigravity 的 Plugins 面板中啟用「Antigravity 側邊欄監控」。\n'
+printf '首次安裝請於 Antigravity 的 Plugins 面板中啟用「哈基米」。\n'
 printf '本插件僅使用側邊欄，無須啟用 --remote-debugging-port。\n'

@@ -1,4 +1,4 @@
-# Antigravity 側邊欄監控（agy-sidebar v1.3.4）
+# 哈基米（agy-sidebar v1.0.0）
 
 參考 `lumidarin/agy-capsule` 精簡重寫而成的 **純側邊欄＋全繁體中文** Antigravity 桌面版插件。
 
@@ -23,7 +23,7 @@ chmod +x install.sh uninstall.sh scripts/manage-plugin.sh
 ./install.sh
 ```
 
-安裝後於 Antigravity **Plugins** 面板啟用「Antigravity 側邊欄監控」，在對話右上角 **… → Extensions → 側邊欄監控** 即可開啟。覆蓋更新時執行中的外掛會自動重載。
+安裝後於 Antigravity **Plugins** 面板啟用「哈基米」，在對話右上角 **… → Extensions → 哈基米** 即可開啟。覆蓋更新時執行中的外掛會自動重載。
 
 ## 移除
 

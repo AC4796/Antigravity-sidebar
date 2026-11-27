@@ -83,6 +83,6 @@ try {
 }
 
 Write-Host "已安裝／更新 agy-sidebar 至 $destination"
-Write-Host '首次安裝請於 Antigravity 的 Plugins 面板中啟用「Antigravity 側邊欄監控」。'
+Write-Host '首次安裝請於 Antigravity 的 Plugins 面板中啟用「哈基米」。'
 Write-Host '本插件僅使用側邊欄，無須啟用 --remote-debugging-port。'
 exit 0
