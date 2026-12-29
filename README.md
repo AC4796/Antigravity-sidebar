@@ -1,6 +1,6 @@
 # 哈基米（Antigravity 純側邊欄監控 × Windows 桌面貓貓掛件）v1.0.946
 
-個人自用，不管issue，侵刪
+個人自用，不管issue，侵刪，純ai，capsule的分支
 
 專為 Google Antigravity 桌面端打造的超輕量、100% 繁體中文原生外掛——堅持 **零 `app.asar` 修補、零底欄膠囊、零 `--remote-debugging-port`（CDP）、零 `npm install`、零 LLM Hook 額外 Token 開銷、零磁碟 DLL 快取**，並以淺色主題優先（`color-scheme: light dark`）與系統外觀自然融合。
 
