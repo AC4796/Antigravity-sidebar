@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "mascot_companion": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/mascot_mcp/index.mjs"
+      ]
+    }
+  }
+}
